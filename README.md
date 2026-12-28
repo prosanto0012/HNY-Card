@@ -2,10 +2,6 @@
 
 A cinematic, non-scrolling (`100dvh`) interactive New Year 2027 celebration and personalized greeting experience. Light the fuse with a draggable matchstick to launch a winged rocket shuttle over an illuminated city skyline, watch golden fireworks morph `2026` into `2027` via an angelic quill pen, and reveal a shareable personalized message.
 
-## Live Demo
-
-- **Preview:** [New Year 2027 — Rocket Launch Experience](https://ais-pre-64q7t2jnpc6st7bnuupp6z-1058349423132.asia-east1.run.app)
-
 ## Features
 
 - **Interactive Ignition & Rocket Launch**
@@ -34,27 +30,57 @@ A cinematic, non-scrolling (`100dvh`) interactive New Year 2027 celebration and 
 - **HTML5** (semantic markup, SVG skyline/shuttle/detonator artwork, native `<dialog>` modals)
 - **CSS3** (GPU-composited `transform: translate3d` / `scale3d` / `opacity` animations, `@starting-style` modal transitions, responsive `clamp()` sizing)
 - **Vanilla ES Modules (JavaScript)** (delta-time Canvas 2D fireworks engine, pointer/keyboard drag physics, URL state management, PNG poster export)
-- **Vite** (dev server and production build tooling)
+- **Vite** (dev server and production build tooling with relative `base: './'` for GitHub Pages)
+- **GitHub Actions** (automated build and deployment to GitHub Pages)
 - **Node Test Runner (`node:test`)** with `tsx` for unit tests
 
 ## Project Structure
 
 ```text
 .
-├── index.html          # Main stage, SVG illustrations, dialogs, and SEO metadata
-├── style.css           # Non-scrolling 100dvh layout, gold theme, GPU transitions
-├── script.js           # Canvas fireworks engine, launch choreography, sharing logic
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml   # Automated GitHub Pages build & deploy workflow
+├── .nojekyll                  # Prevents Jekyll from interfering on GitHub Pages
+├── public/
+│   └── .nojekyll              # Copied into dist/ during Vite build
+├── index.html                 # Main stage, SVG illustrations, dialogs, and SEO metadata
+├── style.css                  # Non-scrolling 100dvh layout, gold theme, GPU transitions
+├── script.js                  # Canvas fireworks engine, launch choreography, sharing logic
 ├── tests/
-│   └── core.test.mjs   # Unit tests for validation, URLs, easing, and kinematics
-├── package.json        # Scripts and tooling dependencies
-└── vite.config.ts      # Vite configuration
+│   └── core.test.mjs          # Unit tests for validation, URLs, easing, and kinematics
+├── package.json               # Scripts and tooling dependencies
+├── vite.config.ts             # Vite config (base: './' for subpath compatibility)
+└── README.md                  # Project documentation
 ```
 
-## Getting Started
+## Deploy on GitHub Pages
+
+### Option 1: GitHub Actions (Recommended)
+
+This repository includes `.github/workflows/deploy-pages.yml` and `base: './'` in `vite.config.ts`.
+
+1. Push your project files to the **`main`** branch of your GitHub repository.
+2. Open your repository on GitHub and go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Go to the **Actions** tab and wait for **Deploy to GitHub Pages** to turn green.
+5. Open your live URL: `https://<your-username>.github.io/<your-repo-name>/`.
+
+### Option 2: Deploy Directly from Branch (No Build Step)
+
+Because `index.html`, `style.css`, and `script.js` are pure static files with relative paths (`./`) and `.nojekyll` is included:
+
+1. Push the project files to the **`main`** branch.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
+5. Wait ~1–2 minutes and open `https://<your-username>.github.io/<your-repo-name>/`.
+
+## Getting Started Locally
 
 ### Prerequisites
 
-- **Node.js** 18+ (20+ recommended)
+- **Node.js** 18+ (22 recommended)
 - **npm**
 
 ### Installation
@@ -63,7 +89,7 @@ A cinematic, non-scrolling (`100dvh`) interactive New Year 2027 celebration and 
 npm install
 ```
 
-### Run Locally
+### Run Development Server
 
 ```bash
 npm run dev
@@ -103,7 +129,7 @@ npx tsx --test tests/core.test.mjs
 You can share or open pre-personalized rockets using query parameters:
 
 ```text
-https://your-domain.com/?to=Rahul&from=Priya&message=May%202027%20bring%20you%20peace%20and%20joy!
+https://<your-username>.github.io/<your-repo-name>/?to=Rahul&from=Priya&message=May%202027%20bring%20you%20peace%20and%20joy!
 ```
 
 | Parameter | Required | Max Length | Description |
@@ -119,7 +145,8 @@ All values are trimmed, stripped of control characters, collapsed for whitespace
 - Animations rely strictly on compositor-friendly properties (`transform` and `opacity`) to avoid per-frame layout thrashing.
 - Offscreen pre-rendered glint sprites and tightened additive bloom keep frame times low during dense particle morphs.
 - Actual refresh rates above 60Hz (e.g., 90Hz, 120Hz, 144Hz) depend on the visitor's display hardware and browser settings.
-- Note: Instagram and TikTok do not support prefilled web share URLs; the app copies your greeting link automatically and offers a downloadable PNG poster for stories and posts.
+- Instagram and TikTok do not support prefilled web share URLs; the app copies your greeting link automatically and offers a downloadable PNG poster for stories and posts.
+- Note: Do not open `index.html` by double-clicking it (`file://`), because modern browsers block ES module scripts over `file://`. Use `npm run dev`, a local HTTP server, or GitHub Pages instead.
 
 ## License
 
