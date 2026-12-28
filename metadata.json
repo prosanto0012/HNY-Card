@@ -1,0 +1,6 @@
+{
+  "name": "New Year 2027 — Rocket Launch Experience",
+  "description": "A cinematic New Year 2027 rocket launch celebration and personalized fireworks greeting experience with shareable links and downloadable posters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

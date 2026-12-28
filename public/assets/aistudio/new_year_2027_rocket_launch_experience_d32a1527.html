@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>New Year 2027 — The Rocket Launch Experience</title>
+  <meta name="description" content="Launch a personalized New Year 2027 rocket celebration and fireworks greeting." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #03060f;
+      --bg-navy: #0a1428;
+      --gold-bright: #f5d08a;
+      --gold-classic: #d4af37;
+      --champagne: #f3e5c8;
+      --silver: #cbd5e1;
+      --warm-white: #fffbeb;
+      --glass-bg: rgba(7, 13, 28, 0.72);
+      --glass-border: rgba(245, 208, 138, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #f87171;
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 100%, var(--bg-navy) 0%, var(--bg-deep) 68%, #010206 100%);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Background Canvas Layer */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Atmospheric Vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, transparent 32%, rgba(2, 4, 10, 0.72) 100%),
+        linear-gradient(to top, rgba(3, 6, 15, 0.85) 0%, transparent 34%);
+    }
+
+    /* Skyline Layer */
+    .skyline-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(110px, 21vh, 230px);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.78;
+      transition: opacity 0.9s var(--ease-cinematic), filter 0.9s var(--ease-cinematic);
+    }
+
+    .skyline-wrap.lit {
+      opacity: 1;
+      filter: drop-shadow(0 -8px 26px rgba(245, 208, 138, 0.14));
+    }
+
+    .skyline-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .win-glow {
+      animation: winPulse 4.5s ease-in-out infinite alternate;
+    }
+    .win-glow:nth-child(2n) { animation-delay: -1.4s; }
+    .win-glow:nth-child(3n) { animation-delay: -2.8s; }
+
+    @keyframes winPulse {
+      0% { opacity: 0.35; }
+      100% { opacity: 0.95; }
+    }
+
+    /* Launch Pad & Rocket Assembly (Screen 3) */
+    .launch-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s var(--ease-cinematic), visibility 0.6s;
+    }
+
+    .launch-stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .rocket-assembly {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(92px, 17vh, 175px);
+      width: clamp(86px, 14vw, 130px);
+      transform: translate3d(-50%, 0, 0);
+      will-change: transform;
+    }
+
+    .rocket-assembly.shake {
+      animation: rocketShake 0.09s infinite alternate;
+    }
+
+    @keyframes rocketShake {
+      0% { transform: translate3d(calc(-50% - 2px), 1px, 0) rotate(-0.4deg); }
+      100% { transform: translate3d(calc(-50% + 2px), -1px, 0) rotate(0.4deg); }
+    }
+
+    .rocket-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(245, 208, 138, 0.25));
+    }
+
+    .flame-group {
+      transform-origin: 50% 0%;
+      opacity: 0;
+      transform: scaleY(0.1);
+      transition: opacity 0.25s ease;
+    }
+
+    .flame-group.ignited {
+      opacity: 1;
+      animation: flameFlicker 0.08s infinite alternate;
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: scaleX(0.92) scaleY(0.94); }
+      100% { transform: scaleX(1.08) scaleY(1.16); }
+    }
+
+    .launch-pad-svg {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(46px, 9.5vh, 102px);
+      width: clamp(280px, 56vw, 520px);
+      transform: translateX(-50%);
+      opacity: 0.96;
+    }
+
+    .spectators-svg {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: clamp(320px, 68vw, 760px);
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.92;
+      filter: drop-shadow(0 -6px 24px rgba(245, 208, 138, 0.16));
+    }
+
+    /* Top HUD */
+    .hud {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 4vw, 32px);
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(7, 13, 28, 0.65);
+      border: 1px solid rgba(245, 208, 138, 0.22);
+      backdrop-filter: blur(12px);
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      color: var(--gold-bright);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand-pill:hover {
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(7, 13, 28, 0.68);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      backdrop-filter: blur(12px);
+      color: var(--champagne);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .hud-btn:hover, .hud-btn:focus-visible {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.14);
+      outline: none;
+    }
+
+    .hud-btn.hidden {
+      display: none;
+    }
+
+    /* Screen Container */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(72px, 11vh, 104px) clamp(16px, 4vw, 32px) clamp(110px, 18vh, 160px);
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 760px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.65s var(--ease-cinematic), transform 0.65s var(--ease-cinematic);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Typography */
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-serif-lux {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #fffbeb 0%, #f5d08a 38%, #d4af37 72%, #fff2cc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(245, 208, 138, 0.28));
+    }
+
+    .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+    }
+
+    h1.hero-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 6.8vw, 4.4rem);
+      line-height: 1.08;
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
+    }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+      font-style: italic;
+      color: var(--champagne);
+      max-width: 560px;
+      line-height: 1.45;
+      margin-bottom: 32px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn-primary {
+      position: relative;
+      padding: 15px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 251, 235, 0.45);
+      background: linear-gradient(135deg, #f5d08a 0%, #d4af37 55%, #b68b22 100%);
+      color: #090d16;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(0.82rem, 1.6vw, 0.94rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.34), inset 0 1px 0 rgba(255,255,255,0.5);
+      transition: transform 0.25s var(--ease-cinematic), box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover, .btn-primary:focus-visible {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 38px rgba(245, 208, 138, 0.5);
+      outline: none;
+    }
+
+    .btn-secondary {
+      padding: 15px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 138, 0.38);
+      background: rgba(10, 20, 40, 0.65);
+      backdrop-filter: blur(12px);
+      color: var(--champagne);
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover, .btn-secondary:focus-visible {
+      border-color: var(--gold-bright);
+      background: rgba(245, 208, 138, 0.14);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Glass Card */
+    .glass-card {
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 36px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    /* Studio Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid .field { margin-bottom: 0; }
+
+    label {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      background: rgba(3, 6, 15, 0.72);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.98rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(245, 208, 138, 0.16);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .templates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      background: rgba(245, 208, 138, 0.06);
+      color: var(--champagne);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .chip:hover {
+      border-color: var(--gold-bright);
+      background: rgba(245, 208, 138, 0.18);
+    }
+
+    .error-msg {
+      min-height: 20px;
+      color: var(--danger);
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      border-radius: 18px;
+      padding: 20px;
+      background: linear-gradient(160deg, rgba(245, 208, 138, 0.09) 0%, rgba(10, 20, 40, 0.65) 100%);
+      border: 1px solid rgba(245, 208, 138, 0.22);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .preview-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .preview-to {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .preview-msg {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+      font-style: italic;
+      color: var(--warm-white);
+      margin-bottom: 8px;
+    }
+
+    .preview-from {
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--champagne);
+    }
+
+    /* Launch Status Overlay (Screen 3) */
+    .launch-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(82px, 14vh, 130px);
+    }
+
+    .launch-hud.active { display: flex; }
+
+    .launch-phase {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1rem, 3vw, 1.65rem);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-shadow: 0 0 24px rgba(245, 208, 138, 0.55);
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(3, 6, 15, 0.52);
+      border: 1px solid rgba(245, 208, 138, 0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Grand Reveal (Screen 4) */
+    .reveal-card {
+      width: 100%;
+      max-width: 680px;
+      padding: clamp(26px, 5vw, 48px) clamp(20px, 4vw, 40px);
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 208, 138, 0.14), rgba(5, 10, 22, 0.78) 72%);
+      border: 1px solid rgba(245, 208, 138, 0.34);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 50px rgba(212, 175, 55, 0.14);
+      text-align: center;
+    }
+
+    .reveal-year {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(3.2rem, 11vw, 6.2rem);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: 0.08em;
+      margin: 4px 0 18px;
+    }
+
+    .stacked-2027 {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.88;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: clamp(3.3rem, 11.5vw, 5.8rem);
+      letter-spacing: 0.14em;
+      margin: 6px auto 12px;
+      position: relative;
+    }
+
+    .stacked-2027 span {
+      background: linear-gradient(165deg, #fffbeb 0%, #f5d08a 26%, #b68b22 52%, #fff2cc 72%, #d4af37 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(245, 208, 138, 0.34));
+    }
+
+    .horizon-line {
+      width: min(360px, 78%);
+      height: 2px;
+      margin: 6px auto 20px;
+      background: linear-gradient(90deg, transparent 0%, #f5d08a 50%, transparent 100%);
+      box-shadow: 0 0 18px rgba(245, 208, 138, 0.75);
+    }
+
+    .reveal-recipient {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.25rem, 3.8vw, 2.2rem);
+      color: var(--warm-white);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .reveal-sender {
+      font-size: clamp(0.82rem, 1.8vw, 1rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 20px;
+    }
+
+    .reveal-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-style: italic;
+      color: var(--champagne);
+      line-height: 1.5;
+      margin-bottom: 28px;
+      word-break: break-word;
+    }
+
+    /* Share Grid (Screen 5) */
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px 10px;
+      margin: 18px 0 20px;
+      justify-items: center;
+    }
+
+    @media (max-width: 540px) {
+      .share-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .share-tile {
+      width: 100%;
+      padding: 10px 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 208, 138, 0.16);
+      background: rgba(8, 15, 31, 0.78);
+      color: var(--champagne);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .share-tile:hover {
+      border-color: var(--gold-bright);
+      background: rgba(245, 208, 138, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .share-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(245, 208, 138, 0.28);
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--gold-bright);
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .link-box input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      background: rgba(3, 6, 15, 0.82);
+      color: var(--champagne);
+      font-size: 0.84rem;
+    }
+
+    /* Modal (Open a Surprise) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 4, 10, 0.78);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #081124;
+      border: 1px solid rgba(245, 208, 138, 0.34);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 80;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(10, 20, 40, 0.94);
+      border: 1px solid var(--gold-bright);
+      color: var(--warm-white);
+      font-size: 0.88rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Shared Link Banner */
+    .shared-banner {
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(245, 208, 138, 0.12);
+      border: 1px solid rgba(245, 208, 138, 0.35);
+      color: var(--champagne);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .shared-banner.visible { display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .win-glow, .rocket-assembly.shake, .flame-group.ignited {
+        animation: none !important;
+      }
+      .screen, .btn-primary, .btn-secondary {
+        transition-duration: 0.15s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particle & Fireworks Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Layered Nighttime City Skyline SVG -->
+  <div id="skyline" class="skyline-wrap" aria-hidden="true">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bldgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d1b36" />
+          <stop offset="100%" stop-color="#040812" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#bldgGrad)" d="M0,240 L0,145 L55,145 L55,112 L95,112 L95,168 L138,168 L138,84 L168,84 L168,54 L182,54 L182,84 L216,84 L216,154 L268,154 L268,104 L334,104 L334,132 L386,132 L386,66 L414,66 L414,34 L424,34 L424,66 L458,66 L458,148 L512,148 L512,92 L584,92 L584,158 L640,158 L640,74 L672,74 L672,46 L686,46 L686,74 L722,74 L722,138 L788,138 L788,96 L856,96 L856,152 L912,152 L912,58 L938,58 L938,24 L948,24 L948,58 L982,58 L982,144 L1042,144 L1042,102 L1116,102 L1116,160 L1178,160 L1178,80 L1212,80 L1212,48 L1226,48 L1226,80 L1264,80 L1264,146 L1330,146 L1330,114 L1392,114 L1392,156 L1440,156 L1440,240 Z" />
+      <!-- Illuminated Windows -->
+      <g fill="#f5d08a">
+        <rect class="win-glow" x="152" y="102" width="6" height="9" rx="1" />
+        <rect class="win-glow" x="168" y="118" width="6" height="9" rx="1" />
+        <rect class="win-glow" x="184" y="102" width="6" height="9" rx="1" />
+        <rect class="win-glow" x="402" y="88" width="7" height="10" rx="1" />
+        <rect class="win-glow" x="422" y="108" width="7" height="10" rx="1" />
+        <rect class="win-glow" x="658" y="96" width="6" height="10" rx="1" />
+        <rect class="win-glow" x="678" y="114" width="6" height="10" rx="1" />
+        <rect class="win-glow" x="928" y="84" width="7" height="10" rx="1" />
+        <rect class="win-glow" x="948" y="104" width="7" height="10" rx="1" />
+        <rect class="win-glow" x="1196" y="100" width="6" height="9" rx="1" />
+        <rect class="win-glow" x="1216" y="118" width="6" height="9" rx="1" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Top HUD -->
+  <header class="hud" role="banner">
+    <button id="brand-home" class="brand-pill" type="button" aria-label="Return to Welcome Screen">
+      <span>✦ 2027</span>
+    </button>
+    <div class="hud-actions">
+      <button id="hud-replay" class="hud-btn hidden" type="button" aria-label="Replay Celebration" title="Replay">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
+        </svg>
+      </button>
+      <button id="hud-audio" class="hud-btn" type="button" aria-label="Toggle Sound" aria-pressed="false" title="Mute/Unmute Sound">
+        <svg id="icon-audio-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+        <svg id="icon-audio-on" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+      </button>
+      <button id="hud-fullscreen" class="hud-btn" type="button" aria-label="Toggle Fullscreen" title="Fullscreen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Rocket Launch Stage (Screen 3) -->
+  <div id="launch-stage" class="launch-stage" aria-hidden="true">
+    <svg class="launch-pad-svg" viewBox="0 0 520 96">
+      <rect x="35" y="66" width="450" height="18" rx="5" fill="#1e293b" stroke="#d4af37" stroke-opacity="0.45" />
+      <rect x="150" y="50" width="220" height="16" rx="4" fill="#0f172a" />
+      <line x1="125" y1="66" x2="178" y2="8" stroke="#f5d08a" stroke-width="3.5" stroke-opacity="0.58" />
+      <line x1="395" y1="66" x2="342" y2="8" stroke="#f5d08a" stroke-width="3.5" stroke-opacity="0.58" />
+    </svg>
+
+    <div id="rocket-assembly" class="rocket-assembly">
+      <svg class="rocket-svg" viewBox="0 0 140 290">
+        <defs>
+          <linearGradient id="hullGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#b45309" />
+            <stop offset="30%" stop-color="#fffbeb" />
+            <stop offset="68%" stop-color="#f5d08a" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+          <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#b68b22" />
+            <stop offset="50%" stop-color="#f5d08a" />
+            <stop offset="100%" stop-color="#926b14" />
+          </linearGradient>
+          <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="28%" stop-color="#f5d08a" />
+            <stop offset="70%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="rgba(234, 88, 12, 0)" />
+          </linearGradient>
+        </defs>
+        <!-- Starship-style Aero Flaps & Boosters -->
+        <path d="M44 48 L12 96 L44 92 Z" fill="#d4af37" opacity="0.92" />
+        <path d="M96 48 L128 96 L96 92 Z" fill="#d4af37" opacity="0.92" />
+        <path d="M42 152 L12 208 L46 196 Z" fill="#b45309" />
+        <path d="M98 152 L128 208 L94 196 Z" fill="#b45309" />
+        <!-- Hull -->
+        <path d="M70 10 C48 46 42 102 42 192 L98 192 C98 102 92 46 70 10 Z" fill="url(#hullGrad)" />
+        <!-- Nose Cone Gold Tip -->
+        <path d="M70 10 C62 24 57 38 54 50 L86 50 C83 38 78 24 70 10 Z" fill="url(#goldBand)" />
+        <!-- Gold Accent Stripes -->
+        <rect x="43" y="138" width="54" height="10" fill="url(#goldBand)" />
+        <text x="70" y="124" text-anchor="middle" fill="#0f172a" font-family="Cinzel, serif" font-size="14" font-weight="700">2027</text>
+        <!-- Viewport -->
+        <circle cx="70" cy="84" r="13" fill="#0a1428" stroke="#f5d08a" stroke-width="3.5" />
+        <circle cx="66" cy="80" r="3.5" fill="#fffbeb" opacity="0.9" />
+        <!-- Nozzle -->
+        <path d="M50 192 L90 192 L98 208 L42 208 Z" fill="#334155" />
+        <!-- Exhaust Flame -->
+        <g id="rocket-flame" class="flame-group">
+          <path d="M46 208 Q70 308 94 208 Z" fill="url(#flameGrad)" />
+          <path d="M57 208 Q70 268 83 208 Z" fill="#fffbeb" opacity="0.94" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Foreground Spectator Silhouettes (Reference 1) -->
+    <svg class="spectators-svg" viewBox="0 0 760 120" aria-hidden="true">
+      <path fill="#03050a" d="M366 120 L372 78 L368 62 L378 52 L386 52 L396 62 L392 78 L398 120 Z" />
+      <circle cx="382" cy="40" r="9" fill="#03050a" />
+      <path fill="#03050a" d="M242 120 L247 88 L254 80 L262 88 L267 120 Z" />
+      <circle cx="254" cy="71" r="6.5" fill="#03050a" />
+      <path fill="#03050a" d="M502 120 L507 90 L513 82 L520 90 L525 120 Z" />
+      <circle cx="513" cy="74" r="6" fill="#03050a" />
+    </svg>
+  </div>
+
+  <div id="launch-hud" class="launch-hud" aria-live="polite">
+    <div id="launch-phase" class="launch-phase">IGNITION SEQUENCE</div>
+  </div>
+
+  <!-- Main Interactive Screens -->
+  <main class="app-shell">
+    <!-- SCREEN 1: WELCOME -->
+    <section id="screen-welcome" class="screen active visible" aria-labelledby="welcome-heading">
+      <div id="shared-banner" class="shared-banner" role="status"></div>
+      <div class="eyebrow">Cinematic Celebration</div>
+      <h1 id="welcome-heading" class="hero-title gold-text">2027 IS ALMOST HERE!</h1>
+      <p class="hero-subtitle">A new year. A new beginning. A million possibilities.</p>
+      <div class="btn-row">
+        <button id="btn-create" class="btn-primary" type="button">CREATE YOUR NEW YEAR SURPRISE</button>
+        <button id="btn-open-modal" class="btn-secondary" type="button">OPEN A SURPRISE</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PERSONALIZATION STUDIO -->
+    <section id="screen-studio" class="screen" aria-labelledby="studio-heading">
+      <div class="eyebrow">Personalization Studio</div>
+      <h2 id="studio-heading" class="hero-title gold-text" style="font-size: clamp(1.7rem, 4.8vw, 3rem); margin-bottom: 22px;">
+        Craft Your 2027 Launch
+      </h2>
+      <form id="studio-form" class="glass-card" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="input-from">Your Name (Sender)</label>
+            <input id="input-from" type="text" maxlength="48" placeholder="e.g., Prosanto" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="input-to">Recipient's Name</label>
+            <input id="input-to" type="text" maxlength="48" placeholder="e.g., Rahul" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="input-message">Personal New Year Message</label>
+          <textarea id="input-message" maxlength="260" placeholder="Write a heartfelt 2027 wish..."></textarea>
+        </div>
+
+        <div class="templates" role="group" aria-label="Message templates">
+          <button type="button" class="chip" data-tpl="Wishing you happiness, success, and endless opportunities in 2027.">Happiness &amp; Success</button>
+          <button type="button" class="chip" data-tpl="May this year bring you peace, love, and unforgettable memories.">Peace &amp; Love</button>
+          <button type="button" class="chip" data-tpl="New year, new dreams, new adventures. Let's make 2027 extraordinary!">New Adventures</button>
+        </div>
+
+        <div class="preview-box" aria-live="polite">
+          <div class="preview-label">Live Greeting Preview</div>
+          <div id="preview-to" class="preview-to">HAPPY NEW YEAR, FRIEND!</div>
+          <div id="preview-msg" class="preview-msg">Wishing you happiness, success, and endless opportunities in 2027.</div>
+          <div id="preview-from" class="preview-from">WITH LOVE FROM SOMEONE SPECIAL</div>
+        </div>
+
+        <div id="form-error" class="error-msg" role="alert"></div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">LAUNCH MY 2027 SURPRISE</button>
+          <button type="button" id="btn-back-welcome" class="btn-secondary">BACK</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCREEN 4: GRAND REVEAL -->
+    <section id="screen-reveal" class="screen" aria-labelledby="reveal-heading">
+      <div class="reveal-card">
+        <div class="stacked-2027" aria-label="2027">
+          <span>20</span>
+          <span>27</span>
+        </div>
+        <div class="eyebrow" id="reveal-heading" style="margin-bottom: 6px;">HAPPY NEW YEAR</div>
+        <div class="horizon-line" aria-hidden="true"></div>
+        <div id="reveal-recipient" class="reveal-recipient">HAPPY NEW YEAR, FRIEND!</div>
+        <div id="reveal-sender" class="reveal-sender">WITH LOVE FROM SOMEONE SPECIAL</div>
+        <p id="reveal-message" class="reveal-message">Wishing you happiness, success, and endless opportunities in 2027.</p>
+        <div class="btn-row">
+          <button id="btn-to-share" class="btn-primary" type="button">SHARE YOUR SURPRISE</button>
+          <button id="btn-replay-reveal" class="btn-secondary" type="button">REPLAY LAUNCH</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: SHARE YOUR SURPRISE -->
+    <section id="screen-share" class="screen" aria-labelledby="share-heading">
+      <div class="glass-card" style="text-align: center;">
+        <div class="eyebrow">Spread The Celebration</div>
+        <h2 id="share-heading" class="hero-title gold-text" style="font-size: clamp(1.6rem, 4.4vw, 2.7rem); margin-bottom: 14px;">
+          Share Your Surprise
+        </h2>
+        <p class="hero-subtitle" style="margin: 0 auto 18px; font-size: 1.15rem;">
+          Every personalized link preserves your names and message safely in the URL.
+        </p>
+
+        <div class="link-box">
+          <input id="share-url-input" type="text" readonly aria-label="Personalized share link" />
+          <button id="btn-copy-link" class="btn-secondary" type="button" style="padding: 11px 18px;">COPY</button>
+        </div>
+
+        <div class="share-grid" role="group" aria-label="Social sharing options">
+          <button id="share-instagram" class="share-tile" type="button"><span class="share-circle">IG</span><span>Instagram</span></button>
+          <button id="share-twitter" class="share-tile" type="button"><span class="share-circle">𝕏</span><span>Twitter / X</span></button>
+          <button id="share-facebook" class="share-tile" type="button"><span class="share-circle">f</span><span>Facebook</span></button>
+          <button id="share-tiktok" class="share-tile" type="button"><span class="share-circle">TT</span><span>TikTok</span></button>
+          <button id="share-whatsapp" class="share-tile" type="button"><span class="share-circle">WA</span><span>WhatsApp</span></button>
+          <button id="share-discord" class="share-tile" type="button"><span class="share-circle">DC</span><span>Discord</span></button>
+          <button id="share-reddit" class="share-tile" type="button"><span class="share-circle">r/</span><span>Reddit</span></button>
+          <button id="share-telegram" class="share-tile" type="button"><span class="share-circle">TG</span><span>Telegram</span></button>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 14px;">
+          <button id="share-messenger" class="btn-secondary" type="button">MESSENGER</button>
+          <button id="share-native" class="btn-secondary" type="button">NATIVE SHARE</button>
+          <button id="btn-download-poster" class="btn-secondary" type="button">DOWNLOAD POSTER PNG</button>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="btn-create-another" class="btn-primary" type="button">CREATE ANOTHER GREETING</button>
+          <button id="btn-replay-share" class="btn-secondary" type="button">REPLAY CELEBRATION</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Open A Surprise Modal -->
+  <div id="open-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title" class="font-display gold-text" style="font-size: 1.35rem; margin-bottom: 10px;">Open a Shared Surprise</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+        Paste a personalized 2027 link or query string (e.g. <code>?to=Rahul&amp;from=Prosanto&amp;message=...</code>).
+      </p>
+      <div class="field">
+        <label for="modal-link-input">Shared Link</label>
+        <input id="modal-link-input" type="text" placeholder="https://.../index.html?to=...&from=..." />
+      </div>
+      <div id="modal-error" class="error-msg"></div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="btn-modal-cancel" class="btn-secondary" type="button" style="padding: 11px 18px;">Cancel</button>
+        <button id="btn-modal-open" class="btn-primary" type="button" style="padding: 11px 20px;">Launch Surprise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // -------------------- State & Config --------------------
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isLowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || window.innerWidth < 640;
+      const particleScale = prefersReducedMotion ? 0.15 : (isLowPower ? 0.58 : 1);
+
+      const state = {
+        from: '',
+        to: '',
+        message: 'Wishing you happiness, success, and endless opportunities in 2027.',
+        screen: 'welcome',
+        fromSharedLink: false,
+        launchTimerIds: [],
+        fireworksInterval: null,
+        audioEnabled: false,
+        audioCtx: null
+      };
+
+      const PALETTE = ['#f5d08a', '#d4af37', '#f3e5c8', '#e2e8f0', '#fffbeb'];
+
+      // -------------------- DOM References --------------------
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      const skylineEl = document.getElementById('skyline');
+      const launchStage = document.getElementById('launch-stage');
+      const rocketAssembly = document.getElementById('rocket-assembly');
+      const rocketFlame = document.getElementById('rocket-flame');
+      const launchHud = document.getElementById('launch-hud');
+      const launchPhase = document.getElementById('launch-phase');
+      const hudReplay = document.getElementById('hud-replay');
+      const hudAudio = document.getElementById('hud-audio');
+      const hudFullscreen = document.getElementById('hud-fullscreen');
+      const toastEl = document.getElementById('toast');
+
+      const screens = {
+        welcome: document.getElementById('screen-welcome'),
+        studio: document.getElementById('screen-studio'),
+        reveal: document.getElementById('screen-reveal'),
+        share: document.getElementById('screen-share')
+      };
+
+      // -------------------- Toast & Audio (Web Audio API) --------------------
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function ensureAudio() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playIgnitionSound() {
+        if (!state.audioEnabled || !state.audioCtx) return;
+        const ctxA = state.audioCtx;
+        const now = ctxA.currentTime;
+        const bufferSize = ctxA.sampleRate * 2.2;
+        const buffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctxA.sampleRate * 1.4));
+
+        const noise = ctxA.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, now);
+        filter.frequency.exponentialRampToValueAtTime(620, now + 1.4);
+
+        const gain = ctxA.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        noise.start(now);
+      }
+
+      function playFireworkBurstSound() {
+        if (!state.audioEnabled || !state.audioCtx) return;
+        const ctxA = state.audioCtx;
+        const now = ctxA.currentTime;
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.52);
+      }
+
+      function updateAudioUI() {
+        hudAudio.setAttribute('aria-pressed', String(state.audioEnabled));
+        document.getElementById('icon-audio-off').style.display = state.audioEnabled ? 'none' : 'block';
+        document.getElementById('icon-audio-on').style.display = state.audioEnabled ? 'block' : 'none';
+      }
+
+      hudAudio.addEventListener('click', () => {
+        ensureAudio();
+        state.audioEnabled = !state.audioEnabled;
+        updateAudioUI();
+        showToast(state.audioEnabled ? 'Celebration sound enabled' : 'Sound muted');
+      });
+
+      hudFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => showToast('Fullscreen not supported here'));
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // -------------------- Canvas Starfield, Dust & Fireworks --------------------
+      let cw = 0, ch = 0, dpr = 1;
+      const stars = [];
+      const dust = [];
+      const sparks = [];
+      const trails = [];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSkyObjects() {
+        stars.length = 0;
+        dust.length = 0;
+        const starCount = Math.floor(130 * particleScale);
+        const dustCount = Math.floor(34 * particleScale);
+
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * cw,
+            y: Math.random() * ch * 0.78,
+            r: Math.random() * 1.6 + 0.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.025 + 0.008
+          });
+        }
+        for (let i = 0; i < dustCount; i++) {
+          dust.push({
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -Math.random() * 0.35 - 0.08,
+            r: Math.random() * 2.1 + 0.6,
+            alpha: Math.random() * 0.45 + 0.12
+          });
+        }
+      }
+
+      function spawnFirework(x, y, power = 1) {
+        const count = Math.floor((prefersReducedMotion ? 18 : 78) * particleScale * power);
+        const baseColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        const ringMode = Math.random() > 0.65;
+
+        for (let i = 0; i < count; i++) {
+          const angle = ringMode
+            ? (Math.PI * 2 * i) / count
+            : Math.random() * Math.PI * 2;
+          const speed = ringMode
+            ? (3.2 + Math.random() * 0.9) * power
+            : (Math.random() * 5.6 + 1.2) * power;
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: i % 5 === 0 ? '#fffbeb' : baseColor,
+            alpha: 1,
+            decay: Math.random() * 0.016 + 0.011,
+            size: Math.random() * 2.4 + 1.1,
+            gravity: 0.065
+          });
+        }
+        playFireworkBurstSound();
+      }
+
+      function addTrailSpark(x, y) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < 3; i++) {
+          sparks.push({
+            x: x + (Math.random() - 0.5) * 18,
+            y: y + Math.random() * 14,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: Math.random() * 2.4 + 1.2,
+            color: Math.random() > 0.4 ? '#f5d08a' : '#fb923c',
+            alpha: 0.9,
+            decay: 0.032,
+            size: Math.random() * 2.8 + 1.2,
+            gravity: 0.02
+          });
+        }
+      }
+
+      function renderLoop() {
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Twinkling Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(255, 251, 235, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Floating Golden Dust
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.y < -10) { d.y = ch + 10; d.x = Math.random() * cw; }
+          if (d.x < -10) d.x = cw + 10;
+          if (d.x > cw + 10) d.x = -10;
+          ctx.fillStyle = `rgba(245, 208, 138, ${d.alpha})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rocket Trails
+        for (let i = trails.length - 1; i >= 0; i--) {
+          const t = trails[i];
+          ctx.strokeStyle = `rgba(245, 208, 138, ${t.alpha})`;
+          ctx.lineWidth = t.width;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y);
+          ctx.lineTo(t.x, t.y + t.len);
+          ctx.stroke();
+          t.alpha -= 0.025;
+          if (t.alpha <= 0) trails.splice(i, 1);
+        }
+
+        // Fireworks Sparks
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 + p.gravity;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // -------------------- Screen Navigation --------------------
+      function showScreen(name) {
+        state.screen = name;
+        Object.entries(screens).forEach(([key, el]) => {
+          if (key === name) {
+            el.classList.add('active');
+            requestAnimationFrame(() => el.classList.add('visible'));
+          } else {
+            el.classList.remove('visible');
+            setTimeout(() => {
+              if (state.screen !== key) el.classList.remove('active');
+            }, 350);
+          }
+        });
+        hudReplay.classList.toggle('hidden', !(name === 'reveal' || name === 'share'));
+      }
+
+      function stopAmbientFireworks() {
+        if (state.fireworksInterval) {
+          clearInterval(state.fireworksInterval);
+          state.fireworksInterval = null;
+        }
+      }
+
+      function startAmbientFireworks() {
+        stopAmbientFireworks();
+        const cadence = prefersReducedMotion ? 2600 : (isLowPower ? 1450 : 980);
+        state.fireworksInterval = setInterval(() => {
+          const x = cw * (0.18 + Math.random() * 0.64);
+          const y = ch * (0.14 + Math.random() * 0.34);
+          spawnFirework(x, y, 0.72 + Math.random() * 0.45);
+        }, cadence);
+      }
+
+      // -------------------- Studio & Live Preview --------------------
+      const inputFrom = document.getElementById('input-from');
+      const inputTo = document.getElementById('input-to');
+      const inputMessage = document.getElementById('input-message');
+      const previewTo = document.getElementById('preview-to');
+      const previewMsg = document.getElementById('preview-msg');
+      const previewFrom = document.getElementById('preview-from');
+      const formError = document.getElementById('form-error');
+
+      function updatePreview() {
+        const toVal = (inputTo.value || 'FRIEND').trim().toUpperCase();
+        const fromVal = (inputFrom.value || 'SOMEONE SPECIAL').trim().toUpperCase();
+        const msgVal = (inputMessage.value || 'Wishing you happiness, success, and endless opportunities in 2027.').trim();
+        previewTo.textContent = `HAPPY NEW YEAR, ${toVal}!`;
+        previewFrom.textContent = `WITH LOVE FROM ${fromVal}`;
+        previewMsg.textContent = msgVal;
+      }
+
+      inputFrom.addEventListener('input', updatePreview);
+      inputTo.addEventListener('input', updatePreview);
+      inputMessage.addEventListener('input', updatePreview);
+
+      document.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          inputMessage.value = chip.dataset.tpl || '';
+          updatePreview();
+        });
+      });
+
+      document.getElementById('btn-create').addEventListener('click', () => {
+        ensureAudio();
+        showScreen('studio');
+      });
+
+      document.getElementById('btn-back-welcome').addEventListener('click', () => showScreen('welcome'));
+      document.getElementById('brand-home').addEventListener('click', () => {
+        stopAmbientFireworks();
+        showScreen('welcome');
+      });
+
+      // -------------------- Rocket Launch Sequence (Screen 3) --------------------
+      function clearLaunchTimers() {
+        state.launchTimerIds.forEach((id) => clearTimeout(id));
+        state.launchTimerIds = [];
+      }
+
+      function populateReveal() {
+        const safeTo = (state.to || 'FRIEND').toUpperCase();
+        const safeFrom = (state.from || 'SOMEONE SPECIAL').toUpperCase();
+        document.getElementById('reveal-recipient').textContent = `HAPPY NEW YEAR, ${safeTo}!`;
+        document.getElementById('reveal-sender').textContent = `WITH LOVE FROM ${safeFrom}`;
+        document.getElementById('reveal-message').textContent = state.message;
+      }
+
+      function launchRocketSequence() {
+        clearLaunchTimers();
+        stopAmbientFireworks();
+        populateReveal();
+        buildShareLink();
+
+        // Hide active screens
+        Object.values(screens).forEach((el) => {
+          el.classList.remove('visible', 'active');
+        });
+        hudReplay.classList.add('hidden');
+
+        skylineEl.classList.add('lit');
+        launchStage.classList.add('active');
+        launchHud.classList.add('active');
+        rocketAssembly.classList.remove('shake');
+        rocketFlame.classList.remove('ignited');
+        rocketAssembly.style.transition = 'none';
+        rocketAssembly.style.transform = 'translate3d(-50%, 0, 0)';
+        launchPhase.textContent = 'IGNITION SEQUENCE';
+
+        ensureAudio();
+
+        const schedule = (fn, delay) => {
+          const id = setTimeout(fn, delay);
+          state.launchTimerIds.push(id);
+        };
+
+        // 1. Ignition & Smoke
+        schedule(() => {
+          launchPhase.textContent = 'ENGINES LIT';
+          rocketFlame.classList.add('ignited');
+          rocketAssembly.classList.add('shake');
+          playIgnitionSound();
+          for (let i = 0; i < 24; i++) {
+            sparks.push({
+              x: cw * 0.5 + (Math.random() - 0.5) * 140,
+              y: ch - 110 + (Math.random() - 0.5) * 24,
+              vx: (Math.random() - 0.5) * 5.2,
+              vy: -Math.random() * 1.8 - 0.4,
+              color: '#cbd5e1',
+              alpha: 0.55,
+              decay: 0.012,
+              size: Math.random() * 18 + 10,
+              gravity: -0.01
+            });
+          }
+        }, 550);
+
+        // 2. Liftoff & Acceleration
+        schedule(() => {
+          launchPhase.textContent = 'LIFTOFF — 2027';
+          rocketAssembly.classList.remove('shake');
+          rocketAssembly.style.transition = 'transform 2.2s cubic-bezier(0.35, 0.04, 0.65, 0.05)';
+          const travel = -(ch * 0.88);
+          rocketAssembly.style.transform = `translate3d(-50%, ${travel}px, 0) scale(0.86)`;
+
+          const trailStart = performance.now();
+          const trailTick = (now) => {
+            if (now - trailStart < 2100) {
+              const rect = rocketAssembly.getBoundingClientRect();
+              addTrailSpark(rect.left + rect.width * 0.5, rect.bottom - 10);
+              trails.push({
+                x: rect.left + rect.width * 0.5,
+                y: rect.bottom - 20,
+                len: 44,
+                width: 4,
+                alpha: 0.55
+              });
+              requestAnimationFrame(trailTick);
+            }
+          };
+          requestAnimationFrame(trailTick);
+        }, 1450);
+
+        // 3. Apex Detonation
+        schedule(() => {
+          launchPhase.textContent = 'CELEBRATION IGNITED';
+          launchStage.classList.remove('active');
+          spawnFirework(cw * 0.5, ch * 0.26, 1.45);
+          spawnFirework(cw * 0.3, ch * 0.34, 1.15);
+          spawnFirework(cw * 0.7, ch * 0.34, 1.15);
+        }, 3650);
+
+        // 4. Transition to Grand Reveal
+        schedule(() => {
+          launchHud.classList.remove('active');
+          showScreen('reveal');
+          startAmbientFireworks();
+        }, 4450);
+      }
+
+      document.getElementById('studio-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fromVal = inputFrom.value.trim();
+        const toVal = inputTo.value.trim();
+        const msgVal = inputMessage.value.trim();
+
+        if (!fromVal || !toVal) {
+          formError.textContent = 'Please enter both your name and the recipient’s name.';
+          return;
+        }
+        formError.textContent = '';
+        state.from = fromVal;
+        state.to = toVal;
+        state.message = msgVal || 'Wishing you happiness, success, and endless opportunities in 2027.';
+        launchRocketSequence();
+      });
+
+      // -------------------- URL Personalization & Modal --------------------
+      function buildShareLink() {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const params = new URLSearchParams({
+          to: state.to || 'Friend',
+          from: state.from || 'Someone Special',
+          message: state.message
+        });
+        const full = `${base}?${params.toString()}`;
+        document.getElementById('share-url-input').value = full;
+        return full;
+      }
+
+      function parseParamsFromString(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        try {
+          const url = trimmed.startsWith('http')
+            ? new URL(trimmed)
+            : new URL(trimmed.startsWith('?') ? trimmed : `?${trimmed}`, window.location.origin);
+          const to = (url.searchParams.get('to') || '').trim();
+          const from = (url.searchParams.get('from') || '').trim();
+          const message = (url.searchParams.get('message') || '').trim();
+          if (!to && !from && !message) return null;
+          return {
+            to: to || 'Friend',
+            from: from || 'Someone Special',
+            message: message || 'Wishing you happiness, success, and endless opportunities in 2027.'
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      // Open Surprise Modal
+      const openModal = document.getElementById('open-modal');
+      const modalInput = document.getElementById('modal-link-input');
+      const modalError = document.getElementById('modal-error');
+
+      document.getElementById('btn-open-modal').addEventListener('click', () => {
+        modalError.textContent = '';
+        openModal.classList.add('open');
+        modalInput.focus();
+      });
+
+      document.getElementById('btn-modal-cancel').addEventListener('click', () => {
+        openModal.classList.remove('open');
+      });
+
+      document.getElementById('btn-modal-open').addEventListener('click', () => {
+        const parsed = parseParamsFromString(modalInput.value);
+        if (!parsed) {
+          modalError.textContent = 'Please paste a valid link containing ?to=, ?from=, or ?message=.';
+          return;
+        }
+        state.to = parsed.to;
+        state.from = parsed.from;
+        state.message = parsed.message;
+        openModal.classList.remove('open');
+        launchRocketSequence();
+      });
+
+      // -------------------- Share Actions & Poster PNG --------------------
+      function getShareText() {
+        return `Happy New Year 2027, ${state.to || 'Friend'}! A personalized rocket launch surprise from ${state.from || 'Someone Special'}: ${buildShareLink()}`;
+      }
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const input = document.getElementById('share-url-input');
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        if (copied) {
+          showToast('Personalized link copied!');
+        } else if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(input.value).then(() => showToast('Personalized link copied!')).catch(() => showToast('Select and copy the link above'));
+        }
+      });
+
+      document.getElementById('share-whatsapp').addEventListener('click', () => {
+        const url = `https://wa.me/?text=${encodeURIComponent(getShareText())}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('share-facebook').addEventListener('click', () => {
+        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(buildShareLink())}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('share-twitter').addEventListener('click', () => {
+        const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareText())}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('share-telegram').addEventListener('click', () => {
+        const url = `https://t.me/share/url?url=${encodeURIComponent(buildShareLink())}&text=${encodeURIComponent(getShareText())}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('share-reddit').addEventListener('click', () => {
+        const url = `https://www.reddit.com/submit?url=${encodeURIComponent(buildShareLink())}&title=${encodeURIComponent(`Happy New Year 2027, ${state.to || 'Friend'}!`)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      const copyWithToast = (label) => {
+        document.getElementById('btn-copy-link').click();
+        showToast(`${label} — link copied to paste & share!`);
+      };
+      document.getElementById('share-instagram').addEventListener('click', () => copyWithToast('Instagram'));
+      document.getElementById('share-tiktok').addEventListener('click', () => copyWithToast('TikTok'));
+      document.getElementById('share-discord').addEventListener('click', () => copyWithToast('Discord'));
+
+      document.getElementById('share-messenger').addEventListener('click', () => {
+        const link = encodeURIComponent(buildShareLink());
+        const url = `https://www.facebook.com/dialog/send?link=${link}&redirect_uri=${link}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('share-native').addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'New Year 2027 Surprise',
+              text: `Happy New Year 2027, ${state.to || 'Friend'}! From ${state.from || 'Someone Special'}.`,
+              url: buildShareLink()
+            });
+          } catch {
+            // User cancelled
+          }
+        } else {
+          document.getElementById('btn-copy-link').click();
+        }
+      });
+
+      document.getElementById('btn-download-poster').addEventListener('click', () => {
+        const poster = document.createElement('canvas');
+        poster.width = 1080;
+        poster.height = 1350;
+        const pctx = poster.getContext('2d');
+
+        const grad = pctx.createLinearGradient(0, 0, 0, 1350);
+        grad.addColorStop(0, '#03060f');
+        grad.addColorStop(0.65, '#0a1428');
+        grad.addColorStop(1, '#040812');
+        pctx.fillStyle = grad;
+        pctx.fillRect(0, 0, 1080, 1350);
+
+        // Decorative gold border
+        pctx.strokeStyle = 'rgba(245, 208, 138, 0.55)';
+        pctx.lineWidth = 4;
+        pctx.strokeRect(48, 48, 984, 1254);
+
+        pctx.textAlign = 'center';
+        pctx.fillStyle = '#f5d08a';
+        pctx.font = '600 32px Cinzel, Georgia, serif';
+        pctx.fillText('HAPPY NEW YEAR', 540, 290);
+
+        pctx.font = '800 176px Cinzel, Georgia, serif';
+        pctx.fillText('2027', 540, 475);
+
+        pctx.fillStyle = '#fffbeb';
+        pctx.font = '700 54px Cinzel, Georgia, serif';
+        pctx.fillText(`HAPPY NEW YEAR, ${(state.to || 'FRIEND').toUpperCase()}!`, 540, 640);
+
+        pctx.fillStyle = '#d4af37';
+        pctx.font = '600 28px Inter, sans-serif';
+        pctx.fillText(`WITH LOVE FROM ${(state.from || 'SOMEONE SPECIAL').toUpperCase()}`, 540, 720);
+
+        // Wrap message
+        pctx.fillStyle = '#f3e5c8';
+        pctx.font = 'italic 40px "Cormorant Garamond", Georgia, serif';
+        const words = (state.message || '').split(' ');
+        let line = '';
+        let y = 860;
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (pctx.measureText(test).width > 820) {
+            pctx.fillText(line, 540, y);
+            line = w;
+            y += 58;
+          } else {
+            line = test;
+          }
+        }
+        if (line) pctx.fillText(line, 540, y);
+
+        const a = document.createElement('a');
+        a.download = 'new-year-2027-greeting.png';
+        a.href = poster.toDataURL('image/png');
+        a.click();
+        showToast('Greeting poster downloaded!');
+      });
+
+      document.getElementById('btn-to-share').addEventListener('click', () => {
+        buildShareLink();
+        showScreen('share');
+      });
+
+      document.getElementById('btn-replay-reveal').addEventListener('click', launchRocketSequence);
+      document.getElementById('btn-replay-share').addEventListener('click', launchRocketSequence);
+      hudReplay.addEventListener('click', launchRocketSequence);
+
+      document.getElementById('btn-create-another').addEventListener('click', () => {
+        stopAmbientFireworks();
+        showScreen('studio');
+      });
+
+      // -------------------- Initialization --------------------
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initSkyObjects();
+      });
+
+      resizeCanvas();
+      initSkyObjects();
+      requestAnimationFrame(renderLoop);
+
+      // Check URL Parameters safely on load
+      const initialParams = parseParamsFromString(window.location.search);
+      if (initialParams) {
+        state.to = initialParams.to;
+        state.from = initialParams.from;
+        state.message = initialParams.message;
+        state.fromSharedLink = true;
+        inputTo.value = state.to;
+        inputFrom.value = state.from;
+        inputMessage.value = state.message;
+
+        const banner = document.getElementById('shared-banner');
+        banner.textContent = `A 2027 surprise from ${state.from} for ${state.to} is ready.`;
+        banner.classList.add('visible');
+
+        const createBtn = document.getElementById('btn-create');
+        createBtn.textContent = 'LAUNCH YOUR SURPRISE';
+        createBtn.onclick = () => launchRocketSequence();
+      }
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
